@@ -1,0 +1,78 @@
+/* --- ESTILOS GENERALES --- */
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+
+body { background-color: #f0f2f5; color: #333; padding: 20px; }
+
+.container { max-width: 900px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+
+header { margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+header h1 { font-size: 1.5rem; color: #2c3e50; }
+
+/* --- TABLA (Versión Escritorio) --- */
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #ddd; }
+th { background-color: #007bff; color: white; }
+
+/* Badges */
+.badge { padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; display: inline-block; }
+.badge-pendiente { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+.badge-revision { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+
+/* Botones */
+button { cursor: pointer; border: none; padding: 8px 16px; border-radius: 4px; font-size: 0.9rem; margin-top: 5px; }
+.btn-assign { background-color: #6c757d; color: white; width: 100%; } /* Botón ancho en móvil */
+.btn-confirm { background-color: #28a745; color: white; }
+.btn-cancel { background-color: #e2e6ea; color: #333; }
+
+/* --- MODAL --- */
+dialog {
+    border: none; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    width: 90%; max-width: 400px; /* Ancho fluido para móvil */
+    padding: 0; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+}
+dialog::backdrop { background-color: rgba(0, 0, 0, 0.6); }
+.modal-header { background: #f8f9fa; padding: 15px; border-bottom: 1px solid #eee; }
+.modal-body { padding: 20px; }
+select { width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 4px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+
+/* --- RESPONSIVIDAD (LA CORRECCIÓN) --- */
+@media screen and (max-width: 768px) {
+    /* 1. Ocultar encabezados de la tabla */
+    table thead { display: none; }
+
+    /* 2. Convertir filas en "Tarjetas" */
+    table tr {
+        display: block;
+        margin-bottom: 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    /* 3. Convertir celdas en líneas */
+    table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 15px;
+        border-bottom: 1px solid #eee;
+        font-size: 0.95rem;
+    }
+
+    /* El último borde no es necesario en tarjeta */
+    table td:last-child { border-bottom: none; }
+
+    /* 4. Usar el atributo 'data-label' para poner el título a la izquierda */
+    table td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        color: #555;
+        margin-right: 10px;
+    }
+
+    /* Ajuste para botones en móvil */
+    .btn-assign { width: auto; font-size: 0.8rem; padding: 6px 12px; }
+}

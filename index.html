@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Asignación Responsivo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Dashboard de Artículos</h1>
+            <p>Gestión de asignaciones (Versión Responsiva)</p>
+        </header>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Título del Artículo</th>
+                        <th>Estado Actual</th>
+                        <th>Revisor Asignado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="articleTableBody">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <dialog id="assignmentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Asignar Revisor</h3>
+            </div>
+            
+            <div class="modal-body">
+                <p>Selecciona el revisor para el artículo:</p>
+                <strong id="modalArticleTitle" class="article-highlight">...</strong>
+                
+                <form method="dialog" id="assignForm">
+                    <label for="reviewerSelect">Lista de Revisores:</label>
+                    
+                    <select id="reviewerSelect">
+                        <option value="">-- Seleccionar --</option>
+                    </select>
+                    
+                    <div class="modal-actions">
+                        <button value="cancel" class="btn-cancel" formnovalidate>Cancelar</button>
+                        <button id="confirmBtn" type="button" class="btn-confirm">Confirmar Asignación</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="script.js"></script>
+</body>
+</html>
