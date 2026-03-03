@@ -1,0 +1,25 @@
+{
+  "name": "revisonarticulospares",
+  "version": "1.0.0",
+  "main": "script.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Chuyo06/RevisonArticulosPares.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Chuyo06/RevisonArticulosPares/issues"
+  },
+  "homepage": "https://github.com/Chuyo06/RevisonArticulosPares#readme",
+  "description": "",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "mysql2": "^3.18.2"
+  }
+}

@@ -141,7 +141,7 @@ confirmBtn.addEventListener('click', () => {
 // --- 4. SYNC MANAGER (Motor de Sincronización) ---
 async function attemptSync() {
     if (!navigator.onLine) {
-        console.warn("🌐 Estás Offline. La tarea se quedó en la cola.");
+        console.warn("🌐 Estás Offline. Las tareas se quedan en la cola local.");
         return;
     }
 
@@ -153,18 +153,42 @@ async function attemptSync() {
         const tasks = request.result;
         if (tasks.length === 0) return; // Nada que sincronizar
 
-        console.log(`🚀 Intentando sincronizar ${tasks.length} tareas pendientes...`);
+        console.log(`🚀 Intentando sincronizar ${tasks.length} tareas pendientes al servidor...`);
 
+        // Usamos for...of para procesar una tarea a la vez (en orden)
         for (const task of tasks) {
             try {
-                // Aquí en el futuro usaremos: await fetch('http://localhost:3000/api/sync', ...)
-                // Por ahora simulamos una petición exitosa al servidor Node.js
                 console.log(`Enviando al Backend -> Acción: ${task.action}`, task.payload);
                 
-                // Si el servidor responde 200 OK, la borramos de la cola local
-                removeSyncTask(task.taskId);
+                const response = await fetch('http://localhost:3000/api/sync', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: task.action,
+                        payload: task.payload // Aquí va el articleId y reviewerName
+                    })
+                });
+
+                if (response.ok) {
+                    // 200 OK: Todo salió bien en MySQL
+                    console.log(`✅ Tarea ${task.taskId} sincronizada con MySQL.`);
+                    removeSyncTask(task.taskId); // Lo borramos de la cola local
+                } else if (response.status === 409) {
+                    // 409 Conflict: Lógica de Resolución de Conflictos (ADR 4)
+                    const errorData = await response.json();
+                    console.warn(`⚠️ Conflicto detectado:`, errorData);
+                    alert(`⚠️ CONFLICTO EN SINCRONIZACIÓN\nEl artículo ${task.payload.articleId} ya fue modificado en el servidor.\nDatos actuales en BD: Asignado a ${errorData.serverData.reviewer_name}`);
+                    
+                    // Para este MVP, si hay conflicto, borramos la tarea local para no ciclar el error.
+                    removeSyncTask(task.taskId);
+                } else {
+                    console.error(`❌ Error del servidor al sincronizar la tarea ${task.taskId}`);
+                }
+                
             } catch (error) {
-                console.error("❌ Falló la sincronización con el servidor", error);
+                console.error("❌ Falló la red al intentar comunicarse con el servidor", error);
+                // Si el fetch falla (ej. el servidor de Node está apagado), 
+                // la tarea NO se borra de IndexedDB. Se intentará de nuevo más tarde.
             }
         }
     };
