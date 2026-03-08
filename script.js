@@ -4,6 +4,9 @@ const STORE_ARTICLES = 'articles';
 const STORE_SYNC = 'syncQueue'; // ¡NUEVO! Cola de sincronización
 const DB_VERSION = 2; // Subimos la versión a 2 para que cree la nueva tabla
 
+let currentRole = 'EDITOR'; // Puede ser 'AUTHOR', 'EDITOR' o 'REVIEWER'
+let mockReviewerName = "Dr. Juan Pérez"; // Simulamos que entra este revisor
+
 const reviewers = [
     { id: 1, name: "Dr. Juan Pérez" },
     { id: 2, name: "Dra. María González" },
@@ -19,6 +22,12 @@ const select = document.getElementById('reviewerSelect');
 const confirmBtn = document.getElementById('confirmBtn');
 const tableBody = document.getElementById('articleTableBody');
 const modalTitle = document.getElementById('modalArticleTitle');
+
+const loginScreen = document.getElementById('loginScreen');
+const appDashboard = document.getElementById('appDashboard');
+const roleWelcomeMessage = document.getElementById('roleWelcomeMessage');
+const btnLogout = document.getElementById('btnLogout');
+const btnNewArticle = document.getElementById('btnNewArticle'); // El botón del autor que creaste
 
 // --- 1. INICIALIZACIÓN DE INDEXEDDB ---
 function initDB() {
@@ -64,14 +73,30 @@ function renderTable(articles) {
         const isPending = article.status === 'Pendiente';
         const badgeClass = isPending ? 'badge-pendiente' : 'badge-revision';
         const row = document.createElement('tr');
+        
+        // Filtro visual para el Revisor: Si es revisor, solo ve los suyos
+        if (currentRole === 'REVIEWER' && article.reviewer !== mockReviewerName) {
+            return; // Salta este artículo, no es de él
+        }
+
+        let accionesHTML = '';
+
+        // ¿Qué botones ve cada rol?
+        if (currentRole === 'EDITOR') {
+            accionesHTML = isPending 
+                ? `<button class="btn-assign" onclick="openModal('${article.id}', '${article.title}')">Asignar</button>` 
+                : '<span style="color:green; font-weight:bold;">✓ Asignado</span>';
+        } else if (currentRole === 'REVIEWER') {
+            accionesHTML = `<button class="btn-confirm" onclick="openReviewModal('${article.id}', '${article.title}')">Evaluar PDF</button>`;
+        } else if (currentRole === 'AUTHOR') {
+            accionesHTML = `<span style="color:#555;">Solo lectura</span>`;
+        }
+
         row.innerHTML = `
             <td data-label="Título">${article.title}</td>
             <td data-label="Estado"><span class="badge ${badgeClass}">${article.status}</span></td>
-            <td data-label="Revisor">${article.reviewer || '<em style="color:#555">Sin asignar</em>'}</td>            <td data-label="Acciones">
-                ${isPending 
-                    ? `<button class="btn-assign" onclick="openModal('${article.id}', '${article.title}')">Asignar</button>` 
-                    : '<span style="color:green; font-weight:bold;">✓ Listo</span>'}
-            </td>
+            <td data-label="Revisor">${article.reviewer || '<em style="color:#555">Sin asignar</em>'}</td>
+            <td data-label="Acciones">${accionesHTML}</td>
         `;
         tableBody.appendChild(row);
     });
@@ -198,6 +223,130 @@ function removeSyncTask(taskId) {
     transaction.objectStore(STORE_SYNC).delete(taskId);
     console.log(`✅ Tarea ${taskId} eliminada de la cola local.`);
 }
+
+// --- LÓGICA DE ROLES (Login Simulado) ---
+function login(role) {
+    currentRole = role;
+    loginScreen.style.display = 'none';
+    appDashboard.style.display = 'block';
+
+    // Adaptar la interfaz según el rol
+    if (role === 'AUTHOR') {
+        roleWelcomeMessage.textContent = '👨‍🏫 Bienvenido, Autor. Aquí puedes subir y monitorear tus artículos.';
+        btnNewArticle.style.display = 'inline-block'; // El autor sí puede subir
+    } else if (role === 'EDITOR') {
+        roleWelcomeMessage.textContent = '👩‍💻 Bienvenida, Editora. Gestione las asignaciones pendientes.';
+        btnNewArticle.style.display = 'none'; // El editor no sube artículos
+    } else if (role === 'REVIEWER') {
+        roleWelcomeMessage.textContent = `🕵️‍♂️ Bienvenido, ${mockReviewerName}. Revise los artículos asignados a usted.`;
+        btnNewArticle.style.display = 'none'; 
+    }
+
+    loadArticles(); // Recargamos la tabla para que aplique los filtros visuales
+}
+
+document.getElementById('btnRoleAuthor').addEventListener('click', () => login('AUTHOR'));
+document.getElementById('btnRoleEditor').addEventListener('click', () => login('EDITOR'));
+document.getElementById('btnRoleReviewer').addEventListener('click', () => login('REVIEWER'));
+
+btnLogout.addEventListener('click', () => {
+    currentRole = null;
+    appDashboard.style.display = 'none';
+    loginScreen.style.display = 'block';
+});
+
+// --- 5. LÓGICA DEL AUTOR (Subir Artículo) ---
+const authorModal = document.getElementById('authorModal');
+const formNewArticle = document.getElementById('formNewArticle');
+
+// Abrir el modal cuando el autor hace clic en el botón
+document.getElementById('btnNewArticle').addEventListener('click', () => {
+    document.getElementById('newArticleTitle').value = ''; // Limpiar el campo
+    authorModal.showModal();
+});
+
+// Procesar el formulario cuando se le da a "Guardar y Subir"
+formNewArticle.addEventListener('submit', (e) => {
+    e.preventDefault(); // Evitamos que la página se recargue
+    const title = document.getElementById('newArticleTitle').value.trim();
+    if (!title) return;
+
+    // Generamos un ID temporal (ej. A842)
+    const newId = 'A' + Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+
+    // Transacción doble: Guardamos el artículo y encolamos la tarea
+    const transaction = db.transaction([STORE_ARTICLES, STORE_SYNC], 'readwrite');
+    const articleStore = transaction.objectStore(STORE_ARTICLES);
+    const syncStore = transaction.objectStore(STORE_SYNC);
+
+    const newArticle = { id: newId, title: title, status: 'Pendiente', reviewer: null };
+
+    // 1. Guardar localmente para que se vea en la tabla
+    articleStore.add(newArticle);
+
+    // 2. Encolar tarea de sincronización para que viaje a Node.js
+    syncStore.add({
+        action: 'CREATE_ARTICLE',
+        payload: newArticle,
+        timestamp: new Date().toISOString()
+    });
+
+    transaction.oncomplete = () => {
+        authorModal.close();
+        loadArticles(); // Recargamos la tabla visualmente
+        alert(`✅ Artículo "${title}" guardado localmente.\nSe sincronizará en segundo plano.`);
+        attemptSync(); // Disparamos la sincronización hacia el backend
+    };
+});
+
+// --- 6. LÓGICA DEL REVISOR (Evaluar Artículo) ---
+const reviewerModal = document.getElementById('reviewerModal');
+const evaluateArticleTitle = document.getElementById('evaluateArticleTitle');
+let articleToEvaluateId = null;
+
+// Abrir modal desde la tabla
+window.openReviewModal = (id, title) => {
+    articleToEvaluateId = id;
+    evaluateArticleTitle.textContent = title;
+    reviewerModal.showModal();
+};
+
+function processEvaluation(newStatus) {
+    if (!articleToEvaluateId) return;
+
+    // Transacción doble (Offline-First)
+    const transaction = db.transaction([STORE_ARTICLES, STORE_SYNC], 'readwrite');
+    const articleStore = transaction.objectStore(STORE_ARTICLES);
+    const syncStore = transaction.objectStore(STORE_SYNC);
+
+    // 1. Actualizar estado localmente
+    const getReq = articleStore.get(articleToEvaluateId);
+    getReq.onsuccess = () => {
+        const article = getReq.result;
+        if (article) {
+            article.status = newStatus;
+            articleStore.put(article);
+            
+            // 2. Encolar tarea de sincronización
+            syncStore.add({
+                action: 'EVALUATE_ARTICLE',
+                payload: { articleId: articleToEvaluateId, newStatus: newStatus },
+                timestamp: new Date().toISOString()
+            });
+        }
+    };
+
+    transaction.oncomplete = () => {
+        reviewerModal.close();
+        loadArticles(); // Actualiza la tabla visualmente
+        alert(`✅ Artículo evaluado como "${newStatus}" localmente.\nSe sincronizará en segundo plano.`);
+        attemptSync();
+    };
+}
+
+// Conectar los botones de Aprobar y Rechazar
+document.getElementById('btnApprove').addEventListener('click', () => processEvaluation('Aprobado'));
+document.getElementById('btnReject').addEventListener('click', () => processEvaluation('Rechazado'));
 
 // Escuchadores de eventos de Red del navegador
 window.addEventListener('online', () => {

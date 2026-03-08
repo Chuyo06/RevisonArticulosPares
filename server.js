@@ -17,7 +17,27 @@ const dbConfig = {
 app.post('/api/sync', async (req, res) => {
     const { action, payload } = req.body;
 
-    if (action === 'ASSIGN_REVIEWER') {
+    if (action === 'CREATE_ARTICLE') {
+        try {
+            const connection = await mysql.createConnection(dbConfig);
+            
+            // Insertamos el nuevo artículo en MySQL con versión 1
+            await connection.execute(
+                'INSERT INTO articles (id, title, status, version) VALUES (?, ?, ?, 1)',
+                [payload.id, payload.title, payload.status]
+            );
+            
+            await connection.end();
+            console.log(`✅ Sincronizado: Nuevo artículo creado -> [${payload.id}] ${payload.title}`);
+            return res.status(200).json({ message: 'Artículo creado exitosamente' });
+            
+        } catch (error) {
+            console.error('❌ Error insertando artículo en BD:', error);
+            return res.status(500).json({ error: 'Error interno del servidor' });
+        }
+    }
+
+   else if (action === 'ASSIGN_REVIEWER') {
         // Asumimos version 1 por defecto para el MVP
         const { articleId, reviewerName, clientVersion = 1 } = payload; 
         
@@ -62,7 +82,30 @@ app.post('/api/sync', async (req, res) => {
             console.error('❌ Error en BD:', error);
             return res.status(500).json({ error: 'Error interno del servidor' });
         }
-    } else {
+    } 
+    // --- FLUJO DEL REVISOR: EVALUAR ARTÍCULO ---
+    else if (action === 'EVALUATE_ARTICLE') {
+        const { articleId, newStatus } = payload;
+        
+        try {
+            const connection = await mysql.createConnection(dbConfig);
+            
+            // Actualizamos el estado y subimos la versión para evitar conflictos
+            await connection.execute(
+                'UPDATE articles SET status = ?, version = version + 1 WHERE id = ?',
+                [newStatus, articleId]
+            );
+            
+            await connection.end();
+            console.log(`✅ Sincronizado: Artículo ${articleId} evaluado como [${newStatus}]`);
+            return res.status(200).json({ message: 'Evaluación guardada exitosamente' });
+            
+        } catch (error) {
+            console.error('❌ Error actualizando evaluación en BD:', error);
+            return res.status(500).json({ error: 'Error interno del servidor' });
+        }
+    }
+    else {
         return res.status(400).json({ error: 'Acción no reconocida' });
     }
 });
