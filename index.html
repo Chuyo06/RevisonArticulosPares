@@ -1,14 +1,25 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard de Asignación Responsivo</title>
+    <meta name="description" content="Sistema PWA Offline-First para la gestión y asignación de revisión de artículos académicos.">
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#007bff">
+
+    <!-- iOS (Safari no lee el manifest para estos) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Artículos">
+    <link rel="apple-touch-icon" href="icons/icon-512.png">
+
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div class="container">
+    <main class="container">
         <header>
             <h1>Dashboard de Artículos</h1>
             <p>Gestión de asignaciones (Versión Responsiva)</p>
@@ -25,10 +36,10 @@
                     </tr>
                 </thead>
                 <tbody id="articleTableBody">
-                    </tbody>
+                </tbody>
             </table>
         </div>
-    </div>
+    </main>
 
     <dialog id="assignmentModal">
         <div class="modal-content">
@@ -57,5 +68,16 @@
     </dialog>
 
     <script src="script.js"></script>
+
+    <!-- Registro del Service Worker -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then(() => console.log('✅ Service Worker registrado'))
+            .catch((err) => console.error('❌ SW error:', err));
+        });
+      }
+    </script>
 </body>
 </html>

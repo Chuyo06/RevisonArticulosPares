@@ -1,0 +1,18 @@
+{
+  "name": "Dashboard de Artículos",
+  "short_name": "Artículos",
+  "description": "Gestión de asignaciones de revisión de artículos",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0f2f5",
+  "theme_color": "#007bff",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -67,8 +67,7 @@ function renderTable(articles) {
         row.innerHTML = `
             <td data-label="Título">${article.title}</td>
             <td data-label="Estado"><span class="badge ${badgeClass}">${article.status}</span></td>
-            <td data-label="Revisor">${article.reviewer || '<em style="color:#999">Sin asignar</em>'}</td>
-            <td data-label="Acciones">
+            <td data-label="Revisor">${article.reviewer || '<em style="color:#555">Sin asignar</em>'}</td>            <td data-label="Acciones">
                 ${isPending 
                     ? `<button class="btn-assign" onclick="openModal('${article.id}', '${article.title}')">Asignar</button>` 
                     : '<span style="color:green; font-weight:bold;">✓ Listo</span>'}
