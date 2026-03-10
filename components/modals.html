@@ -1,0 +1,105 @@
+ <dialog id="authorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Subir Nuevo Artículo</h3>
+            </div>
+            <form id="formNewArticle">
+                <label for="newArticleTitle">Título del Artículo:</label>
+                <input type="text" id="newArticleTitle" required
+                    style="width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 4px;">
+            
+                <label for="newArticlePdf">Documento PDF:</label>
+                <input type="file" id="newArticlePdf" accept="application/pdf" required
+                    style="width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 4px;">
+            
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel"
+                        onclick="document.getElementById('authorModal').close()">Cancelar</button>
+                    <button type="submit" class="btn-confirm">Guardar y Subir</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+<dialog id="reviewerModal" class="modal-large">
+        <div class="modal-content">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h3>Evaluar Artículo: <span id="evaluateArticleTitle" class="article-highlight">...</span></h3>
+                <button class="btn-cancel" onclick="document.getElementById('reviewerModal').close()" style="margin: 0;">✖ Cerrar</button>
+            </div>
+            
+            <div class="modal-body split-screen">
+                <div class="pdf-viewer-container" id="pdfViewerContainer">
+                    <div class="pdf-placeholder">
+                        <span style="font-size: 3rem;">⏳</span>
+                        <p>Cargando documento...</p>
+                    </div>
+                </div>
+
+                <div class="evaluation-panel">
+                    <label for="reviewerComments" style="font-weight: bold; color: #2c3e50;">Retroalimentación y Observaciones:</label>
+                    <p style="font-size: 0.85rem; color: #666; margin-bottom: 10px;">Señale la página y párrafo de sus correcciones.</p>
+                    
+                    <textarea id="reviewerComments" rows="8" placeholder="Ej: Página 3, Párrafo 2: Falta citar la fuente..."></textarea>
+
+                    <div class="evaluation-actions">
+                        <button id="btnReturn" class="btn-warning">⚠️ Devolver con Observaciones</button>
+                        <button id="btnReject" class="btn-danger">❌ Rechazar Definitivo</button>
+                        <button id="btnApprove" class="btn-success">✔ Aprobar Artículo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="assignmentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Asignar Revisor</h3>
+            </div>
+            
+            <div class="modal-body">
+                <strong id="modalArticleTitle" class="article-highlight">...</strong>
+                
+                <form method="dialog" id="assignForm">                    
+                    <form method="dialog" id="assignForm">
+                        <label>Lista de Revisores (Puedes seleccionar varios):</label>
+                    
+                        <div id="reviewerChecklist"
+                            style="margin-bottom: 15px; text-align: left; background: #f8f9fa; padding: 10px; border-radius: 4px; border: 1px solid #ccc;">
+                        </div>
+                    
+                        <div class="modal-actions">
+                            <button value="cancel" class="btn-cancel" formnovalidate
+                                onclick="document.getElementById('assignmentModal').close()">Cancelar</button>
+                            <button id="confirmBtn" type="button" class="btn-confirm">Confirmar Asignación</button>
+                        </div>
+                    </form>
+                </form>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="feedbackModal" style="width: 500px;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Panel de Correcciones</h3>
+            <span class="badge btn-warning">Devolución #<span id="returnCount">1</span></span>
+        </div>
+        <div class="modal-body">
+            <p>Debe marcar todas las observaciones antes de re-enviar:</p>
+            <div id="checklistContainer" style="margin: 15px 0; text-align: left;">
+                </div>
+
+            <hr>
+            <div id="resubmitSection" style="display: none;">
+                <label style="font-weight: bold;">Subir Nueva Versión (PDF):</label>
+                <input type="file" id="newVersionPdf" accept="application/pdf" style="width:100%; margin: 10px 0;">
+                <button id="btnResubmit" class="btn-confirm" style="width: 100%;">🚀 Enviar Versión Corregida</button>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="document.getElementById('feedbackModal').close()">Cerrar</button>
+        </div>
+    </div>
+</dialog>

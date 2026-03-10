@@ -1,10 +1,14 @@
-const CACHE_NAME = 'articulos-pwa-v1';
+const CACHE_NAME = 'RevisorPares_vFinal'; // Subimos versión
 const ASSETS = [
   './',
   './index.html',
   './style.css',
-  './script.js',
-  './manifest.json'
+  './js/db.js',
+  './js/app.js',
+  './manifest.json',
+  './components/login.html',
+  './components/dashboard.html',
+  './components/modals.html'
 ];
 
 // Instalar: cachear archivos del shell

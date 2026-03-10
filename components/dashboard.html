@@ -1,0 +1,51 @@
+<main id="appDashboard" class="container" style="display: none;">
+    <header>
+        <h1>Dashboard de Artículos</h1>
+        <p id="roleWelcomeMessage">Gestión de asignaciones</p>
+        
+        <div style="float: right; margin-top: -40px; display: flex; align-items: center; gap: 20px;">
+            
+            <div id="notificationBell" style="position: relative; cursor: pointer; display: none; font-size: 1.5rem;" title="Notificaciones">
+                🔔
+                <span id="notificationBadge" style="display: none; position: absolute; top: -5px; right: -10px; background: #dc3545; color: white; border-radius: 50%; padding: 2px 6px; font-size: 0.75rem; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">0</span>
+            </div>
+
+            <button id="btnLogout" class="btn-cancel" style="margin: 0;">Cerrar Sesión</button>
+        </div>
+    </header>
+    <div id="editorAnalytics" class="analytics-container" style="display: none;">
+        <div class="analytic-card" style="border-left-color: #007bff;">
+            <h3>Total Recibidos</h3>
+            <p id="countTotal" class="analytic-number">0</p>
+        </div>
+        <div class="analytic-card" style="border-left-color: #ffc107;">
+            <h3>Pendientes de Asignar</h3>
+            <p id="countPending" class="analytic-number">0</p>
+        </div>
+        <div class="analytic-card" style="border-left-color: #17a2b8;">
+            <h3>En Revisión / Corrección</h3>
+            <p id="countReview" class="analytic-number">0</p>
+        </div>
+        <div class="analytic-card" style="border-left-color: #28a745;">
+            <h3>Aprobados / Finalizados</h3>
+            <p id="countApproved" class="analytic-number">0</p>
+        </div>
+    </div>
+    <div style="margin-bottom: 15px;">
+        <button id="btnNewArticle" class="btn-confirm" style="display: none;">+ Subir Nuevo Artículo</button>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Título del Artículo</th>
+                    <th>Estado Actual</th>
+                    <th>Revisor Asignado</th>
+                    <th>Acciones</th>
+                    <th> Historial</th>
+                </tr>
+            </thead>
+            <tbody id="articleTableBody"></tbody>
+        </table>
+    </div>
+</main>

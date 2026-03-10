@@ -15,9 +15,16 @@ th { background-color: #0056b3; color: white; }
 
 /* Badges */
 .badge { padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; display: inline-block; }
-.badge-pendiente { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
-.badge-revision { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-
+.badge-pendiente { 
+    background-color: #fff3cd; 
+    color: #5d4705; /* Un café mucho más oscuro para que resalte en el amarillo */
+    border: 1px solid #ffeeba; 
+}
+.badge-revision { 
+    background-color: #d4edda; 
+    color: #0b2e13; /* Un verde bosque muy oscuro */
+    border: 1px solid #c3e6cb; 
+}
 /* Botones */
 button { cursor: pointer; border: none; padding: 8px 16px; border-radius: 4px; font-size: 0.9rem; margin-top: 5px; }
 .btn-assign { background-color: #6c757d; color: white; width: 100%; } /* Botón ancho en móvil */
@@ -111,3 +118,107 @@ select { width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ccc
 .btn-role:hover {
     background-color: #0056b3;
 }
+
+/* --- VISOR PDF Y PANTALLA DIVIDIDA --- */
+.modal-large {
+    max-width: 900px; /* Hacemos el modal mucho más ancho */
+    width: 95%;
+}
+
+.split-screen {
+    display: flex;
+    gap: 20px;
+    height: 60vh; /* Ocupará el 60% del alto de la pantalla */
+}
+
+.pdf-viewer-container {
+    flex: 2; /* Ocupa más espacio (2/3) */
+    background-color: #e9ecef;
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #555;
+}
+
+.evaluation-panel {
+    flex: 1; /* Ocupa menos espacio (1/3) */
+    display: flex;
+    flex-direction: column;
+}
+
+.evaluation-panel textarea {
+    flex-grow: 1; /* El cuadro de texto se estira para llenar el espacio */
+    margin-bottom: 15px;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    resize: none; /* Evitamos que deformen la pantalla */
+}
+
+.evaluation-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Nuevos botones de estados */
+.btn-warning { background-color: #ffc107; color: #333; font-weight: bold; }
+.btn-danger { background-color: #dc3545; color: white; font-weight: bold; }
+.btn-success { background-color: #28a745; color: white; font-weight: bold; }
+
+/* Responsividad para la pantalla dividida (En móviles se pone uno arriba del otro) */
+@media screen and (max-width: 768px) {
+    .split-screen {
+        flex-direction: column;
+        height: auto;
+    }
+    .pdf-viewer-container { padding: 30px; }
+    .evaluation-panel textarea { min-height: 150px; }
+}
+
+@media (max-width: 600px) {
+    td[data-label="Historial"]::before {
+        content: "Historial";
+        font-weight: bold;
+    }
+}
+
+/* --- PANEL ANALÍTICO --- */
+.analytics-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+.analytic-card h3 {
+    font-size: 0.9rem;
+    color: #2c3e50; /* Cambiado de #666 a un azul oscuro profundo */
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+.analytic-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #1a1a1a; /* Casi negro para máximo contraste */
+}
+/* --- MODAL DE REVISIÓN GIGANTE --- */
+#reviewModal .modal-content {
+    width: 95%; /* Ocupa casi todo el ancho */
+    max-width: 1400px; /* Límite máximo para pantallas ultrawide */
+    height: 90vh; /* Ocupa el 90% del alto de la pantalla */
+    display: flex;
+    flex-direction: column;
+}
+
+#pdfContainer {
+    flex-grow: 1; /* Obliga al contenedor del PDF a estirarse y llenar todo el espacio */
+    height: 100%;
+}
+.pdf-placeholder p {
+    color: #212529; /* Más oscuro */
+}
+
